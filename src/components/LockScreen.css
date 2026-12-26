@@ -1,0 +1,521 @@
+.lock-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: clamp(1rem, 3vh, 2rem) 1rem;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 42%, rgba(255, 179, 200, 0.09) 0%, rgba(255, 226, 184, 0.035) 38%, rgba(5, 2, 5, 0) 72%),
+    radial-gradient(ellipse 100% 35% at 50% 100%, rgba(255, 179, 200, 0.06) 0%, rgba(5, 2, 5, 0) 70%),
+    #050205;
+  color: #ffe6ee;
+  font-family: Georgia, 'Times New Roman', serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+  user-select: none;
+  cursor: pointer;
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lock-root.is-finale {
+  overflow: hidden;
+  cursor: default;
+}
+
+.lock-root.is-unlocking {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.lock-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lock-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, transparent 32%, rgba(5, 2, 5, 0.72) 100%);
+}
+
+.lock-mirror-line {
+  position: fixed;
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+  z-index: 1;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 179, 200, 0.14) 25%,
+    rgba(255, 226, 184, 0.3) 50%,
+    rgba(255, 179, 200, 0.14) 75%,
+    transparent 100%
+  );
+  opacity: 0.55;
+}
+
+/* Smooth blackout curtain sitting above everything except the finale flower + bloom + text */
+.lock-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #020002;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 3.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.lock-blackout.is-active {
+  opacity: 1;
+}
+
+/* Finale stage above blackout */
+.finale-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.finale-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.finale-flower {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  transform-origin: center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.finale-flower-glow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 238, 244, 0.45) 0%,
+    rgba(255, 179, 200, 0.32) 32%,
+    rgba(255, 226, 184, 0.14) 56%,
+    transparent 76%
+  );
+  filter: blur(18px);
+  opacity: 0.6;
+  will-change: transform, opacity;
+}
+
+.finale-flower-core {
+  position: absolute;
+  width: 42%;
+  height: 42%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 245, 0.95) 0%,
+    rgba(255, 226, 184, 0.72) 38%,
+    rgba(255, 179, 200, 0.28) 68%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.lock-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(0.75rem, 2.5vh, 1.75rem) clamp(0.75rem, 3vw, 2rem);
+  max-width: min(94vw, 42rem);
+  margin: auto;
+}
+
+.lock-card.is-finale > :not(.lock-seal-wrap) {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 2.6s cubic-bezier(0.4, 0, 0.2, 1), transform 2.6s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.lock-seal-wrap {
+  position: relative;
+  width: clamp(82px, 13vh, 118px);
+  height: clamp(82px, 13vh, 118px);
+  margin-bottom: clamp(0.85rem, 2vh, 1.35rem);
+  display: grid;
+  place-items: center;
+}
+
+.lock-seal-wrap.is-handed-off {
+  visibility: hidden;
+}
+
+.lock-seal-glow {
+  position: absolute;
+  inset: 14%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 179, 200, 0.28) 0%, rgba(255, 226, 184, 0.08) 50%, transparent 74%);
+  filter: blur(12px);
+  animation: lockBreathe 4.8s ease-in-out infinite;
+}
+
+.lock-seal-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.sparkle-star {
+  position: absolute;
+  width: var(--sz, 10px);
+  height: var(--sz, 10px);
+  color: var(--clr, #ffe2b8);
+  filter: drop-shadow(0 0 6px rgba(255, 179, 200, 0.75));
+  animation: lockSparkle var(--dur, 2.8s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+
+.lock-seal-sparkles .sparkle-star {
+  margin-left: calc(var(--sz, 10px) / -2);
+  margin-top: calc(var(--sz, 10px) / -2);
+}
+
+.lock-seal-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lock-ring-outer {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: lockSpinSlow 42s linear infinite;
+}
+
+.lock-ring-inner {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: lockSpinReverse 28s linear infinite;
+}
+
+.lock-bud {
+  transform-box: view-box;
+  transform-origin: 70px 71px;
+  animation: lockBreathe 4.8s ease-in-out infinite;
+}
+
+.lock-seal-svg.is-finale .lock-bud {
+  animation: none;
+}
+
+.bloom-petal {
+  transform-box: view-box;
+  transform-origin: 70px 84px;
+  will-change: transform, opacity;
+}
+
+.lock-newyear {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+.lock-newyear-text {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.15rem, 6.2vw, 4.2rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #fff2f6 8%, #ffb3c8 48%, #ffe2b8 94%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 28px rgba(255, 179, 200, 0.45));
+}
+
+.lock-title {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.8vw, 3rem);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.12;
+  background: linear-gradient(135deg, #ffe6ee 15%, #ffb3c8 55%, #ffe2b8 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 36px rgba(255, 179, 200, 0.14);
+}
+
+.lock-message {
+  margin: clamp(0.9rem, 2.2vh, 1.35rem) 0 clamp(1.35rem, 3.2vh, 2rem);
+  max-width: 31rem;
+  font-size: clamp(0.95rem, 2vw, 1.12rem);
+  line-height: 1.7;
+  color: rgba(255, 230, 238, 0.84);
+  font-style: italic;
+}
+
+.lock-message-sign {
+  display: block;
+  margin-top: 0.35rem;
+  color: #ffe2b8;
+  text-shadow: 0 0 18px rgba(255, 179, 200, 0.32);
+}
+
+/* Unified Kinetic Rolling-Digit Capsule Timer */
+.chrono-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.chrono-aura {
+  position: absolute;
+  inset: -18px 10%;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(255, 179, 200, 0.16) 0%, rgba(255, 226, 184, 0.05) 55%, transparent 78%);
+  filter: blur(18px);
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.chrono-capsule {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  padding: clamp(0.95rem, 2.4vw, 1.4rem) clamp(0.75rem, 2.6vw, 1.75rem);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 179, 200, 0.22);
+  background: linear-gradient(160deg, rgba(255, 179, 200, 0.08) 0%, rgba(11, 4, 10, 0.84) 55%, rgba(255, 226, 184, 0.05) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 184, 0.2),
+    inset 0 -1px 0 rgba(255, 179, 200, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.chrono-capsule.is-imminent {
+  border-color: rgba(255, 226, 184, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 184, 0.35),
+    0 0 44px rgba(255, 179, 200, 0.28),
+    0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.chrono-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chrono-digits {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.04em;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-weight: 200;
+  line-height: 1.1;
+  color: #ffe6ee;
+  text-shadow: 0 0 24px rgba(255, 179, 200, 0.38);
+}
+
+.chrono-capsule.is-imminent .chrono-digits {
+  color: #ffe2b8;
+  text-shadow: 0 0 26px rgba(255, 226, 184, 0.55);
+}
+
+.roll-viewport {
+  position: relative;
+  display: inline-block;
+  height: 1.15em;
+  width: 0.64em;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.roll-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.roll-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.15em;
+  line-height: 1.15em;
+}
+
+.chrono-label {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 226, 184, 0.72);
+}
+
+.chrono-divider {
+  width: 1px;
+  height: clamp(28px, 5vw, 44px);
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 179, 200, 0.28) 50%, transparent 100%);
+}
+
+.chrono-progress {
+  width: 78%;
+  height: 2px;
+  margin-top: 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 179, 200, 0.12);
+  overflow: hidden;
+}
+
+.chrono-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb3c8 0%, #ffe2b8 100%);
+  box-shadow: 0 0 12px rgba(255, 179, 200, 0.65);
+  transition: width 0.12s linear;
+}
+
+.lock-dedication {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: clamp(1rem, 2.6vh, 1.55rem) 0 0;
+  font-family: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+  font-size: clamp(1.15rem, 2.4vw, 1.38rem);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.lock-dedication-text {
+  background: linear-gradient(90deg, #ffb3c8 0%, #ffe6ee 35%, #ffe2b8 65%, #ffb3c8 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 18px rgba(255, 179, 200, 0.32);
+  animation: lockTextShimmer 4.5s linear infinite;
+}
+
+.lock-dedication .sparkle-star {
+  position: relative;
+}
+
+@keyframes lockSparkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(22deg);
+  }
+}
+
+@keyframes lockTextShimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes lockSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lockSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes lockBreathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-ring-outer,
+  .lock-ring-inner,
+  .lock-bud,
+  .lock-seal-glow,
+  .sparkle-star,
+  .lock-dedication-text {
+    animation: none;
+  }
+  .roll-track {
+    transition: none;
+  }
+}

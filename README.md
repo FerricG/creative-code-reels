@@ -1,74 +1,57 @@
-# Creative Code Reels ✨
+# The language of love — a cinematic 3D typographic flower
 
-Source code for the creative-coding reels on **Arpita Tech AI** (Instagram).
+A peony-rose drawn entirely with sentences that mean "I love you" in 117 languages, each in its native script.
+About 23,000 sentences gather out of the dark. They form a tiny closed bud, which rises on a growing stem and opens layer by layer into a full bloom above a glossy black mirror. The whole sequence takes about 30 seconds.
 
-Many of you asked for the code after copying it from the PDF didn't work (PDFs add line numbers and break the indentation). Here it is, clean and ready to run.
+There is no flower mesh anywhere. Every petal, sepal, leaf, the stem and the spiral centre are sentence quads. The parametric surfaces in `src/utils/petalCoordinates.js` only tell sentences where to stand and are never rendered. Remove the text and nothing remains.
 
-## 🦋 Floating flower garden — [floating-flower-garden](./floating-flower-garden)
+## Run
 
-A heart-shaped flower garden at night: white border, colourful inside, every flower blinking like a fairy light, butterflies flying above, and a camera that spirals down from the sky. Pick a photo and the flowers float together into it. three.js, one `index.html`. Run it with `npm start` inside the folder, then open http://localhost:5173.
+```bash
+npm start              # installs, then starts Vite and opens the browser
+npm run dev            # dev server only
+npm run build:single   # one self-contained HTML file in dist-single/
+```
 
-## 🌸 Golden gypsophila — [gypsophila-golden](./gypsophila-golden)
+There's no on-screen UI. After the 30-second sequence you can drag to orbit and scroll to zoom. Press **R** to replay.
+Dev-only URL helpers: `?seek=18&pause` freezes a moment, and `&view=radius,azimuth,elevation,targetY` sets the camera.
 
-A bunch of baby's breath grown in code: a stem rises from a glossy black floor, branches split, tiny pink, lilac and white flowers open from the bottom up in one golden light, with a reflection, golden pollen and a slow 360° turn. three.js, one `index.html`. Run it with `npm start` inside the folder, then open http://localhost:5173.
+## Structure
 
-## 🎄 Christmas tree of sentences — [christmas-tree-sentences](./christmas-tree-sentences)
+```
+src/
+  App.jsx                         fonts -> atlas -> flower guides -> <Experience>
+  components/
+    Experience.jsx                scene, lights, fog, post-processing, master timeline
+    TypographyFlower.jsx          all sentences: one instanced geometry, 2 draw calls
+    ReflectiveFloor.jsx           real planar reflection (drei MeshReflectorMaterial) + contact shadows
+    ParticleSystem.jsx            fine floating light motes
+    CameraController.jsx          scripted cinematography, then OrbitControls
+  animations/growthTimeline.js    the 30 s GSAP timeline (flower + camera in one)
+  shaders/wordShaders.js          flight, assembly, unfolding, bending, growth, sway, lighting
+  utils/
+    languageData.json             117 verified translations
+    petalCoordinates.js           invisible guides: stem, leaves, sepals, 72 phyllotaxis petals, spiral centre
+    typographyPlacement.js        lays sentences end-to-end along guide lines, packs GPU attributes
+    textAtlas.js / fonts.js       shaped multilingual glyph atlas from subsetted Noto fonts
+tools/build_fonts.py              re-subsets fonts after editing languageData.json
+```
 
-A Christmas tree written with "Merry Christmas" in 26 languages. Every branch is one long sentence bent along the branch, twigs are shorter sentences. It writes itself from the bottom up, then the star, the lights, the gifts and the snow. three.js, one `index.html`. Run it with `npm start` inside the folder, then open http://localhost:5173.
+### Timeline
+| s | What happens |
+|---|---|
+| 0–5 | A tiny closed bud of sentences appears on a short stem |
+| 5–10 | The bud grows and rises, sepals and leaves form, the camera follows |
+| 10–16 | Outer petals unfold one at a time |
+| 16–23 | Inner petals assemble and bloom, and the spiral centre closes in |
+| 23–27 | Full bloom settles and starts a gentle sway |
+| 27–30 | The camera pulls back to reveal the flower and its reflection, then hands over to free orbit |
 
-## 🥺 Sorry portrait — [sorry-portrait](./sorry-portrait)
+### Why not troika-three-text for the sentences
+troika doesn't apply full OpenType shaping to Indic and Southeast Asian scripts, so Hindi, Bengali, Tamil, Telugu, Khmer, Burmese and others would render incorrectly. Each sentence is shaped once by the browser into a texture atlas. It is then drawn as a real 3D quad, bent onto its guide surface, which keeps every script correct and the whole flower to two draw calls.
 
-Any photo, rewritten using only "sorry" in Indian and foreign languages. Black and white until your mouse passes over it: the words glow red, take the photo's colour and float, and "please forgive me" starts beating. One `index.html`. Run it with `npm start` inside the folder, then open http://localhost:5173.
-
-## 🧸 Sorry teddy · For You — [sorry-teddy](./sorry-teddy)
-
-A FOR YOU letter written only with "sorry" in many languages. It unravels like a thread and knits itself into a teddy holding a heart, where the sorrys light up one by one. Python + pygame, one file. Run `pip install pygame numpy` then `python sorry_teddy.py` inside the folder.
-
-## 🤍 Love letter portrait — [love-letter-portrait](./love-letter-portrait)
-
-Any photo, rewritten using only "I love you" in 12 languages. It starts in black and white, and the words under your mouse take the photo's colour and float. One `index.html` (canvas 2D). Run it with `npm start` inside the folder, then open http://localhost:5173.
-
-## 🌌 I miss you · a universe of words — [i-miss-you-universe](./i-miss-you-universe)
-
-A tiny three.js universe: every dot on the orbits is "I miss you". Press the button, and the words fly in and settle into rings around the sun. One `index.html`. Run it with `npm start` inside the folder, then open http://localhost:5173.
-
-## 🌹 The language of love — [love-words-flower](./love-words-flower)
-
-A peony-rose made entirely of sentences that mean "I love you" in 117 languages, each in its own script. About 23,000 sentences gather out of the dark, form a bud, rise on a growing stem and bloom above a glossy black mirror. React Three Fiber + custom GLSL shaders, no images or 3D models.
-
-### Run it
-1. Install [Node.js](https://nodejs.org) 18 or newer.
-2. Download this repo (**Code → Download ZIP**) and unzip it, or `git clone` it.
-3. Open the `love-words-flower` folder in VS Code, open the terminal (Ctrl + `), and run:
-   ```bash
-   npm install
-   npm run dev
-   ```
-4. Open the link it prints (usually http://localhost:5173). Drag to rotate the flower, scroll to zoom.
-
-No setup at all? Double-click `love-words-flower/love-flower-standalone.html`.
-
-### Tips
-- Copy code from GitHub, not from the PDF. Use the **Raw** button or **Code → Download ZIP**.
-- Don't copy `node_modules`; `npm install` recreates it.
-
-## 🪈 Krishna · beat-synced reel — [krishna-beats](./krishna-beats)
-
-AI images + a Kling clip, with every effect, transition and particle made in Python and timed to the beats. Includes the full guide PDF with all prompts.
-
-## ❤ Love Heart · TouchDesigner style — [love-heart-td](./love-heart-td)
-
-4,000 wireframe birds dissolve into 460,000 particles that build a 3D heart of "I love you" in 117 languages, then crumble into dust. One HTML file (three.js + GLSL). Run `npx serve .` in the folder, or export the exact MP4 with `python render.py`.
-
-## 🌹 Rose Bouquet — [particle-rose-bouquet](./particle-rose-bouquet)
-
-36 red roses bloom from tiny buds in 30 seconds, made of about 460,000 particles. React Three Fiber + GLSL. Run `npm install` then `npm run dev` in the folder, or just double-click `rose-bouquet-standalone.html`.
-
-## 🌸 Code Sakura — [code-sakura](./code-sakura)
-
-A 3D cherry-blossom tree that grows out of code: green glowing skeleton → wood → pink blossoms → falling petals. Just double-click `code-sakura/code-sakura.html`, no install needed. Drag to rotate, scroll to zoom.
-
-More projects coming soon. Follow **Arpita Tech AI** on Instagram.
-
-## Credits
-Made by **Arpita Tech AI**. If you use or remix this code, a shout-out is appreciated. Fonts keep their own licenses (SIL Open Font License).
+## Tuning
+- Petal count, shape and opening: the `NP` loop in `petalCoordinates.js` (`phi` / `bend` are bud→bloom angles)
+- Density: `buildFlower(..., { density })` in `App.jsx` (phones use 0.6 automatically)
+- Timing and camera: `growthTimeline.js`
+- Mirror: `ReflectiveFloor.jsx` (`mixStrength`, `blur`, `mixBlur`)
