@@ -5,7 +5,7 @@ import { loadFonts } from './utils/fonts'
 import { buildAtlas } from './utils/textAtlas'
 import { buildFlower } from './utils/petalCoordinates'
 import Experience from './components/Experience'
-import LockScreen, { TEST_UNLOCK_DELAY_MS } from './components/LockScreen'
+import LockScreen, { UNLOCK_AT } from './components/LockScreen'
 import bgAudioUrl from '../Neri - love you love you love you angel massive attack best part tiktok edit.m4a'
 
 // No titles, captions, counts or controls on screen: the sentences are the only text.
@@ -125,12 +125,10 @@ function LoveFlowerMain() {
 }
 
 export default function App() {
-  // Testing: unlocks 10s after the app runs (swap to UNLOCK_AT for IST 2027-01-01T00:00:00+05:30)
-  const [unlockAt] = useState(() => Date.now() + TEST_UNLOCK_DELAY_MS)
-  const [unlocked, setUnlocked] = useState(() => Date.now() >= unlockAt)
+  const [unlocked, setUnlocked] = useState(() => Date.now() >= UNLOCK_AT)
 
   if (!unlocked) {
-    return <LockScreen unlockAt={unlockAt} onUnlock={() => setUnlocked(true)} />
+    return <LockScreen unlockAt={UNLOCK_AT} onUnlock={() => setUnlocked(true)} />
   }
 
   return <LoveFlowerMain />
