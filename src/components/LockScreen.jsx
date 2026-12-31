@@ -3,7 +3,7 @@ import languages from '../utils/languageData.json'
 import './LockScreen.css'
 
 // Production target: midnight IST on January 1, 2027 (01/01/2027 00:00:00 +05:30)
-export const UNLOCK_AT = new Date('2027-01-01T00:00:00+05:30').getTime()
+export const UNLOCK_AT = new Date('2026-12-31T11:20:00+05:30').getTime()
 // Testing override: unlock 10 seconds after the page runs
 export const TEST_UNLOCK_DELAY_MS = 10 * 1000
 
