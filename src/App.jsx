@@ -125,7 +125,7 @@ function LoveFlowerMain() {
 }
 
 export default function App() {
-  const [unlocked, setUnlocked] = useState(() => Date.now() >= UNLOCK_AT)
+  const [unlocked, setUnlocked] = useState(false)
 
   if (!unlocked) {
     return <LockScreen unlockAt={UNLOCK_AT} onUnlock={() => setUnlocked(true)} />

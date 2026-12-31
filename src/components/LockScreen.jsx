@@ -6,6 +6,8 @@ import './LockScreen.css'
 export const UNLOCK_AT = new Date('2027-01-01T00:00:00+05:30').getTime()
 // Testing override: unlock 10 seconds after the page runs
 export const TEST_UNLOCK_DELAY_MS = 10 * 1000
+// When opened after unlockAt, show the timer screen briefly before playing the finale transition
+const POST_UNLOCK_HOLD_MS = 3000
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
@@ -252,11 +254,15 @@ export default function LockScreen({ unlockAt = UNLOCK_AT, onUnlock }) {
   }, [phase])
 
   // Countdown tick -> capture exact seal coordinates and launch finale
+  // If loaded after unlockAt, hold on the timer screen for 3s before starting the transition
   useEffect(() => {
+    const triggerAt =
+      startTimeRef.current >= unlockAt ? startTimeRef.current + POST_UNLOCK_HOLD_MS : unlockAt
+
     const tick = () => {
       const current = Date.now()
       setNow(current)
-      if (current >= unlockAt && !triggeredRef.current) {
+      if (current >= triggerAt && !triggeredRef.current) {
         triggeredRef.current = true
         const rect = sealRef.current?.getBoundingClientRect()
         const origin = rect
